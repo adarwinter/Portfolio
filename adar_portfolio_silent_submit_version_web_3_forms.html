@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>אדר וינטר — סרטונים שעוצרים לראות</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;800&display=swap" rel="stylesheet">
+  <!--
+    ⭐ פתרון "שקט" לטופס — ללא פתיחת תוכנת מייל אצל הגולש.
+    משתמשים ב-Web3Forms: צריך KEY חד-פעמי שמקבלים בחינם מכאן: https://web3forms.com
+    אחרי הרשמה, העתק/י את ה-Access Key והדבק/י למטה במקום PASTE_YOUR_KEY
+    וזהו. אין קוד בצד שרת, וההודעות יגיעו אליך לאימייל שתגדיר/י אצלם.
+  -->
+  <style>
+    :root{
+      --bg:#0a0a0a; --fg:#ffffff; --muted:#cbd5e1; --card:#111318; --line:#2a2f3a;
+      --grad-from:#06b6d4; --grad-to:#f43f5e; --radius:1.25rem;
+      --rubik:'Rubik',system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      --stage-w:min(100%, 960px);
+      --stage-ar:16/9; /* normalize all thumbs to horizontal */
+      --arrow-size:52px;
+    }
+    html{ scroll-behavior:smooth; }
+    *, *::before, *::after{ box-sizing:border-box; }
+    body{ margin:0; background:var(--bg); color:var(--fg); font-family:var(--rubik); font-weight:300; }
+    .wrap{ max-width:1120px; margin:0 auto; padding:48px 16px; }
+    h1,h2,h3,.strong{ font-weight:800; }
+    .muted{ color:#9ca3af; }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.5rem; padding:.9rem 1.2rem; border-radius:calc(var(--radius) - .25rem);
+      background:linear-gradient(90deg,var(--grad-from),var(--grad-to)); color:#fff; text-decoration:none; border:0; cursor:pointer;
+      box-shadow:0 8px 20px rgba(6,182,212,.15); transition:filter .2s ease, opacity .2s ease; font-weight:800; font-family:var(--rubik); }
+    .btn:hover{ filter:saturate(1.1); opacity:.95; }
+
+    header .intro{ line-height:1.8; color:#d1d5db; width:100%; }
+    .section-title{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+
+    /* Single center display */
+    .carousel{ position:relative; display:flex; flex-direction:column; align-items:center; }
+    .stage{ position:relative; width:var(--stage-w); aspect-ratio:var(--stage-ar); border-radius:var(--radius); overflow:hidden; border:1px solid rgba(255,255,255,.1); box-shadow:0 18px 50px rgba(0,0,0,.35); background:#000; }
+    /* BLUR FILL */
+    .bg-blur{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(22px) saturate(1.1); transform:scale(1.1); opacity:.85; }
+    .thumb-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; }
+
+    /* Arrows half-overlapping stage edges */
+    .arrow{ position:absolute; top:50%; z-index:5; width:var(--arrow-size); height:var(--arrow-size); border-radius:999px; border:0; cursor:pointer;
+      background:linear-gradient(90deg,var(--grad-from),var(--grad-to)); box-shadow:0 6px 18px rgba(6,182,212,.18); display:grid; place-items:center; }
+    .arrow.left{ left:0; transform:translate(-50%,-50%); }
+    .arrow.right{ right:0; transform:translate(50%,-50%); }
+    .arrow svg{ display:block; }
+
+    .detail{ margin-top:16px; width:100%; }
+    .detail .box{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; text-align:center; max-width:min(640px, 95vw); margin:0 auto; }
+    .detail h3{ margin:0 0 10px; font-weight:800; }
+
+    /* Dots */
+    .dots{ margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; direction:ltr; }
+    .dot{ width:10px; height:10px; background:#2f3542; border-radius:999px; opacity:.9; transition:all .2s ease; }
+    .dot.active{ width:46px; height:10px; background:linear-gradient(90deg,var(--grad-from),var(--grad-to)); border-radius:999px; }
+
+    /* Grid */
+    .two-col{ display:grid; grid-template-columns:1fr; gap:24px; }
+    @media(min-width:900px){ .two-col{ grid-template-columns:1fr 1fr; } }
+    .box{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:24px; overflow:hidden; }
+
+    /* Form */
+    form label{ display:block; font-weight:800; margin:.4rem 0 .25rem; }
+    form input, form textarea{ width:100%; background:#141823; color:#e5e7eb; border:1px solid #2b3040; border-radius:calc(var(--radius) - .35rem);
+      padding:.8rem 1rem; outline:none; transition:box-shadow .2s ease, border-color .2s ease; }
+    form input:focus, form textarea:focus{ border-color:var(--grad-from); box-shadow:0 0 0 2px rgba(6,182,212,.25); }
+
+    footer{ border-top:1px solid var(--line); padding:18px; text-align:center; color:#9ca3af; font-size:.95rem; }
+
+    /* Responsive */
+    @media(max-width:1100px){ :root{ --stage-w:min(100%,860px); } }
+    @media(max-width:900px){ :root{ --stage-w:min(100%,720px); } }
+    @media(max-width:700px){ :root{ --stage-w:min(100%,560px); --arrow-size:48px; } }
+    @media(max-width:520px){ :root{ --stage-w:min(100%,420px); --arrow-size:44px; } }
+    @media(max-width:400px){ :root{ --stage-w:min(100%,340px); --arrow-size:42px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="wrap">
+      <h1 class="strong" style="font-size:clamp(28px,5vw,48px)">סרטונים שעוצרים לראות</h1>
+      <div class="intro" style="width:100%; margin-top:16px;">
+        <p>היי. אני אדר. ברוכים הבאים לאתר הגלריה הצנוע שלי. אני יוצר סרטונים ותיק, באנימציה בדו-מימד ובעזרת AI. יש לי ניסיון עשיר של מעל 20 שנה בכתיבת תסריטים, חשיבה על קונספטים להצגת נושאים מורכבים, עיצוב, אנימציה בדו-מימד וכעת גם בעזרת AI, עריכת וידאו, סאונד וקריינות.</p>
+        <p>רוצים סרטון בודד או סדרת סרטונים במחירים אטרקטיביים? ברור שכן — שאלה רטורית. לחצו על הכפתור הצבעוני והמושך ונרד לטופס.</p>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:.6rem; flex-wrap:wrap;">
+        <a href="#contact" class="btn strong">דברו איתי על פרויקט
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="section-title">
+        <h2 class="strong" style="font-size:clamp(22px,3.2vw,32px)">תראו מה יצא לי</h2>
+      </div>
+
+      <div class="carousel">
+        <button class="arrow left" id="arrowLeft" aria-label="הקודם">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="11" stroke="white" opacity=".35"/>
+            <path d="M14.5 7.5 9 12l5.5 4.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <figure class="stage" id="stage">
+          <img id="bgBlur" class="bg-blur" alt=""/>
+          <img id="thumbImg" class="thumb-img" alt=""/>
+        </figure>
+
+        <button class="arrow right" id="arrowRight" aria-label="הבא">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="11" stroke="white" opacity=".35"/>
+            <path d="M9.5 7.5 15 12l-5.5 4.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="detail" id="detail"></div>
+        <div class="dots" id="dots"></div>
+      </div>
+    </section>
+
+    <section class="wrap two-col" id="about-contact">
+      <div class="box">
+        <h3 class="strong" style="margin-top:0">מה אני מביא לשולחן</h3>
+        <div class="muted" style="line-height:1.9">
+          <p>אז שמי אדר וינטר. בוגר לימודי קולנוע וגם בעל תואר באיור, אנימציה ועיצוב בשנקר.</p>
+          <p>יש לי ניסיון עשיר של מעל 20 שנה בכתיבת תסריטים, חשיבה על קונספטים להצגת נושאים מורכבים, עיצוב, אנימציה בדו-מימד וכעת גם בעזרת AI, אני עורך וידאו, סאונד, קריינות וכל מה שצריך כדי ליצר סרטונים מושלמים מ-א' ועד ת'.</p>
+          <p>היכולת שלי לתפור סרטונים ואת כל מרכיביהם בעצמי אומרת שלא צריך אנשים מקצוע נוספים והמחירים שלי יכולים להיות מהנמוכים בשוק לצד מומחיות גבוהה והמון ניסיון.</p>
+          <p>אני קשור ריגשית לכל פרוייקט ולקוח ותמיד שואף להגיע ללקוח מרוצה שמרגיש שמקשיבים לצרכים שלו ומלווים איתו לסיום מוצלח של הסרטון.</p>
+          <p>צרו איתי קשר, אשמח לשמוע מה הצרכים שלכם ולחשוב יחד איתכם על כיצד ניתן למלא אותם.</p>
+        </div>
+      </div>
+      <div class="box" id="contact">
+        <h3 class="strong" style="margin-top:0">בואו נדבר</h3>
+        <p class="muted">מלאו כמה פרטים, ונתחיל:</p>
+        <form id="contactForm">
+          <label>שם:</label>
+          <input name="name" required placeholder="שם מלא" />
+          <label>האם הפרוייקט עבור אדם פרטי או חברה?:</label>
+          <input name="audience" required placeholder="אדם פרטי / חברה" />
+          <label>מה מטרת הפרוייקט שאתה מחפש?:</label>
+          <textarea name="goal" rows="5" required placeholder="למשל: סרטון דמו, פרסומת דיגיטלית, וידאו תדמית..."></textarea>
+          <label>מה האימייל שלך?:</label>
+          <input type="email" name="email" required placeholder="name@example.com" />
+          <button class="btn strong" style="margin-top:10px">שליחה</button>
+        </form>
+        <p class="muted" style="font-size:.85rem; margin-top:.6rem">* שליחה שקטה: אין פתיחת מייל אצל הגולש. (מופעלת דרך Web3Forms עם המפתח שלך)</p>
+      </div>
+    </section>
+
+    <footer>© <span id="year"></span> אדר וינטר. כל הזכויות שמורות.</footer>
+  </main>
+
+<script>
+  // --- Data ---
+  const VIDEOS = [
+    { id: "A-TmRr3fyeA", title: "חברץ ילין לפידות", shorts: true },
+    { id: "3fy3VYrmXCU", title: "כללית, חדשנות", shorts: true },
+    { id: "ZHt_q4hEAHc", title: "אוניברסיטת בר-אילן", shorts: true },
+    { id: "lPaAHKdiw8Q", title: "Nuts Factory - Spa episode", shorts: true },
+    { id: "Yh-K3CYyr1s", title: "שופרסל – שוקולד דובאי", shorts: true },
+    { id: "VvryycNR3V8", title: "Nuts Factory - Dubai Chocolate", shorts: true },
+    { id: "H2X_JVfP--E", title: "אינטרספט", shorts: false },
+    { id: "nL6xYuBh-Ag", title: "סונוביה", shorts: false },
+    { id: "HYd-VmSBkQk", title: "סרטון בר מצווה לאור", shorts: false },
+    { id: "66YZQ_-vigg", title: "סרטון סי-יא", shorts: false },
+    { id: "e4qIt0pxCV4", title: "Othersmind", shorts: false },
+  ];
+  const ytThumb = id => `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+  const ytUrl = id => `https://www.youtube.com/watch?v=${id}`;
+
+  const bgBlur = document.getElementById('bgBlur');
+  const thumbImg = document.getElementById('thumbImg');
+  const detail = document.getElementById('detail');
+  const dots = document.getElementById('dots');
+
+  let index = 0;
+  const wrap = (i) => (i + VIDEOS.length) % VIDEOS.length;
+
+  function renderDots(){
+    dots.innerHTML = '';
+    for(let i=0;i<VIDEOS.length;i++){
+      const d = document.createElement('div');
+      d.className = 'dot' + (i===index ? ' active' : '');
+      dots.appendChild(d);
+    }
+  }
+
+  function render(){
+    const v = VIDEOS[index];
+    const src = ytThumb(v.id);
+    bgBlur.src = src; bgBlur.alt = v.title;
+    thumbImg.src = src; thumbImg.alt = v.title;
+
+    detail.innerHTML = '';
+    const box = document.createElement('div'); box.className = 'box'; box.style.maxWidth = 'min(640px,95vw)'; box.style.margin = '0 auto';
+    const h = document.createElement('h3'); h.textContent = v.title; box.appendChild(h);
+    const btn = document.createElement('a'); btn.className = 'btn strong'; btn.href = ytUrl(v.id); btn.target = '_blank'; btn.rel = 'noreferrer';
+    btn.innerHTML = `לחץ לצפייה\n      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">\n        <circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"white\" opacity=\".7\" />\n        <path d=\"M10 8l7 4-7 4V8z\" fill=\"white\" />\n      </svg>`;
+    box.appendChild(btn);
+    detail.appendChild(box);
+
+    renderDots();
+  }
+
+  function goLeft(){ index = wrap(index - 1); render(); }
+  function goRight(){ index = wrap(index + 1); render(); }
+  document.getElementById('arrowLeft').addEventListener('click', goLeft);
+  document.getElementById('arrowRight').addEventListener('click', goRight);
+  window.addEventListener('keydown', (e)=>{ if(e.key==='ArrowLeft') goLeft(); if(e.key==='ArrowRight') goRight(); });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // === Silent form submit via Web3Forms ===
+  const WEB3FORMS_KEY = "PASTE_YOUR_KEY"; // ← כאן מדביקים את ה-Key שקיבלת מ-Web3Forms
+  const contactForm = document.getElementById('contactForm');
+  if (contactForm) {
+    contactForm.addEventListener('submit', async function(e){
+      e.preventDefault();
+      // אם עדיין לא הוגדר KEY, נשתמש בגיבוי mailto כדי שלא תיאבד פניה.
+      if (!WEB3FORMS_KEY || WEB3FORMS_KEY === 'PASTE_YOUR_KEY') {
+        const data = new FormData(this);
+        const qna = [
+          ['שם:', data.get('name')],
+          ['האם הפרוייקט עבור אדם פרטי או חברה?:', data.get('audience')],
+          ['מה מטרת הפרוייקט שאתה מחפש?:', data.get('goal')],
+          ['מה האימייל שלך?:', data.get('email')],
+        ].map(([q,a])=>`${q}\n${a||''}`).join('\n\n');
+        const mailto = `mailto:adar.winter@gmail.com?subject=${encodeURIComponent('פניית צור קשר — אתר תיק עבודות AI (אדר וינטר)')}&body=${encodeURIComponent(qna)}`;
+        window.location.href = mailto;
+        return;
+      }
+
+      // שליחה שקטה ל-Web3Forms
+      const fd = new FormData(this);
+      fd.append('access_key', WEB3FORMS_KEY);
+      fd.append('subject', 'פניית צור קשר — אתר תיק עבודות AI (אדר וינטר)');
+      // שהמייל של השולח יופיע ל-Reply-To
+      if (fd.get('email')) fd.append('replyto', fd.get('email'));
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (json.success) {
+          alert('תודה! ההודעה נשלחה בהצלחה.');
+          this.reset();
+        } else {
+          alert('לא הצלחתי לשלוח (Web3Forms). נפתח מייל כגיבוי.');
+          const data = new FormData(this);
+          const qna = [
+            ['שם:', data.get('name')],
+            ['האם הפרוייקט עבור אדם פרטי או חברה?:', data.get('audience')],
+            ['מה מטרת הפרוייקט שאתה מחפש?:', data.get('goal')],
+            ['מה האימייל שלך?:', data.get('email')],
+          ].map(([q,a])=>`${q}\n${a||''}`).join('\n\n');
+          const mailto = `mailto:adar.winter@gmail.com?subject=${encodeURIComponent('פניית צור קשר — אתר תיק עבודות AI (אדר וינטר)')}&body=${encodeURIComponent(qna)}`;
+          window.location.href = mailto;
+        }
+      } catch (err) {
+        alert('שגיאת רשת. נפתח מייל כגיבוי.');
+        const data = new FormData(this);
+        const qna = [
+          ['שם:', data.get('name')],
+          ['האם הפרוייקט עבור אדם פרטי או חברה?:', data.get('audience')],
+          ['מה מטרת הפרוייקט שאתה מחפש?:', data.get('goal')],
+          ['מה האימייל שלך?:', data.get('email')],
+        ].map(([q,a])=>`${q}\n${a||''}`).join('\n\n');
+        const mailto = `mailto:adar.winter@gmail.com?subject=${encodeURIComponent('פניית צור קשר — אתר תיק עבודות AI (אדר וינטר)')}&body=${encodeURIComponent(qna)}`;
+        window.location.href = mailto;
+      }
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>
